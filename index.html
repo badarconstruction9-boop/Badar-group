@@ -220,6 +220,7 @@ function addP(){return '<div class="card"><b>Mashruuc cusub</b><div class="grid"
 function detail(){var p=cur(),c=calc(p),subs=["Guudmar","MATERIAL (Qalab)","SHAQAALE","Xamaal","Cashuuro","Kharash guud","Washman","Hawlaha"];
 return '<p><button class="btn g" onclick="V.id=null;render()">← Dib</button></p><div class="card"><div class="row"><b style="font-size:18px">'+esc(p.name)+'</b><select style="width:auto"'+(isA()?'':' disabled')+' onchange="up(\'st\',this.value)">'+["Socda","Hakad","Dhammaaday"].map(s=>'<option'+(p.st==s?" selected":"")+'>'+s+'</option>').join("")+'</select></div><div class="bar"><i style="width:'+Math.min(100,p.prog)+'%'+(p.budget>0&&p.prog>=100?';background:var(--warn)':'')+'"></i></div><div class="mut">Dhismaha '+p.prog+'% · '+(p.budget>0?'Kharash '+m(c.exp)+' / miisaaniyad '+m(p.budget):'Geli miisaaniyadda (Wax ka beddel) si boqolkiiba u shaqeeyo')+(p.budget>0&&c.exp>p.budget?' <b class="bad">⚠ '+T("ka badan miisaaniyadda","over budget")+' '+m(c.exp-p.budget)+'</b>':'')+'</div></div><div class="subs">'+subs.map((s,i)=>'<button class="'+(V.s==i?"on":"")+'" onclick="V.s='+i+';render()">'+s+'</button>').join("")+'</div>'+[sGen,gMat,gLab,gHam,sTax,gExp,sWash,sTask][V.s](p,c)}
 async function saveP(){var g=i=>$("f_"+i).value,n=g("n").trim(),pr=+g("pr");if(!n||!pr)return alert("Geli magaca macmiilka iyo qiimaha");
+var dup=S.pr.find(x=>x.name==n&&(x.phone||"")==g("ph")&&+x.price==pr&&x.start==(g("st")||TD));if(dup){toast("Mashruucan hore ayuu u jiray",0);open_(dup.id);return}
 var p=(await q(sb.from("projects").insert({name:n,phone:g("ph"),loc:g("lo"),type:g("ty"),dur:+g("du")||1,start:g("st")||TD,price:pr,budget:+g("bu")||0,mode:g("mo"),pct:g("pc")===""?70:+g("pc"),im:+g("im")||10}).select()))[0];
 await q(sb.from("taxes").insert(["Cashuurta jeexida","Cashuurta maaliyada","Cashuurta godka","Cashuurta dayrka iyo barandaha"].map(k=>({project_id:p.id,k:k}))));
 var h=+g("hp");if(h)await q(sb.from("payments").insert({project_id:p.id,d:p.start,a:h,t:"Hormaris"}));await loadAll();open_(p.id)}
@@ -258,13 +259,13 @@ function gmore(k){$("gb_"+k).insertAdjacentHTML("beforeend",[1,2,3,4,5].map(()=>
 function gget(tr){var o={};tr.querySelectorAll("input[data-f]").forEach(i=>{o[i.dataset.f]=i.classList.contains("num")?(+i.value||0):i.value});if(!o.d)o.d=TD;return o}
 function gt_(tr){var c=tr.querySelector(".gt");if(c){var o=gget(tr);c.textContent=o.q&&o.p?m(o.q*o.p):""}}
 async function gs(k){var rows=[...document.querySelectorAll("#gb_"+k+" tr.nw")].map(gget).filter(o=>o.n||o.t||o.a||o.p);
-if(!rows.length)return alert("Safaf cusub oo buuxa ma jiro");var P=cur();rows.forEach(o=>{o.project_id=P.id;if(k!="pays")o.kind=k});
+if(!rows.length){var okk=Date.now()-(V.lastAuto||0)<600000;return toast(okk?"✓ Waa la keydiyay (safafka si toos ah ayaa loo keydiyay)":"Safaf cusub oo buuxa ma jiro",okk)}var P=cur();rows.forEach(o=>{o.project_id=P.id;if(k!="pays")o.kind=k});
 await q(sb.from(TB[k]).insert(rows));var nm=rows.map(o=>o.n).filter(Boolean),cat=k=="mats"?"mats":k=="lab"?"roles":null;
 if(cat&&nm.length){var mp={};rows.forEach(o=>{if(o.n&&!mp[o.n])mp[o.n]=catPrice(cat,o.n)?{kind:cat,name:o.n}:{kind:cat,name:o.n,price:o.p}});await q(sb.from("catalog").upsert(Object.values(mp),{onConflict:"kind,name"}))}R_()}
 async function gu(el){var tr=el.closest("tr"),k=tr.closest("table").dataset.k,o=gget(tr);
 if(el.dataset&&el.dataset.f=="n"&&(k=="mats"||k=="lab")){var pi=tr.querySelector("[data-f=p]"),cp_=catPrice(k=="mats"?"mats":"roles",el.value);if(pi&&!(+pi.value)&&cp_){pi.value=cp_;o=gget(tr)}}
 if(!tr.dataset.id){gt_(tr);var ok=k=="mats"||k=="lab"?o.n&&o.q>0&&o.p>0:k=="ham"?o.n&&o.a>0:k=="gen"?o.t&&o.a>0:o.a>0;if(!ok||tr.dataset.sv)return;tr.dataset.sv=1;
-o.project_id=cur().id;if(k!="pays")o.kind=k;var r=(await q(sb.from(TB[k]).insert(o).select()))[0];tr.dataset.id=r.id;tr.classList.remove("nw");
+o.project_id=cur().id;if(k!="pays")o.kind=k;var r=(await q(sb.from(TB[k]).insert(o).select()))[0];tr.dataset.id=r.id;tr.classList.remove("nw");V.lastAuto=Date.now();toast("✓ Waa la keydiyay",1);
 var cat=k=="mats"?"mats":k=="lab"?"roles":null;if(cat&&o.n)await q(sb.from("catalog").upsert(catPrice(cat,o.n)?{kind:cat,name:o.n}:{kind:cat,name:o.n,price:o.p},{onConflict:"kind,name"}));
 if(!document.querySelector("#gb_"+k+" tr.nw"))gmore(k)}
 else await q(sb.from(TB[k]).update(o).eq("id",tr.dataset.id));
@@ -550,7 +551,7 @@ async function revR(i,j){var p=S.rents[i].pays[j];if(!confirm("Soo celi "+m(p.a)
 async function delRP(i,j){if(confirm("Tirtir lacagtan gabi ahaanba?")){await q(sb.from("rent_payments").delete().eq("id",S.rents[i].pays[j].id));R_()}}
 
 /* ===== v9: backup/restore, update check, custom columns, material iib, rent pay date, $ inputs, party edit ===== */
-const APP_VERSION="2026-12-14.2",BK_T=["projects","payments","expenses","taxes","washmen","advances","catalog","rentals","rent_payments","rent_expenses","rent_owner_pay","parties","entries","tasks","company","bank_tx","grid_cols"];
+const APP_VERSION="2026-12-16.1",BK_T=["projects","payments","expenses","taxes","washmen","advances","catalog","rentals","rent_payments","rent_expenses","rent_owner_pay","parties","entries","tasks","company","bank_tx","grid_cols"];
 GC.mstore=GC.mats;GC.mext=[["d","Taariikh","date"],["n","Qalab","text","mats"],["q","Qty","num"],["p","Qiimaha ($)","num"],["t","Iibiye (Supplier)","text"]];TB.mstore=TB.mext="expenses";
 DX["Hawlaha"]="Tasks";
 const isQP=k=>["mats","lab","mstore","mext"].includes(k),qcat=k=>k=="lab"?"roles":isQP(k)?"mats":null,kindOf=k=>k=="mstore"||k=="mext"?"mats":k,
@@ -563,13 +564,13 @@ function grid(p,k,title,tl){var cs=GCx(k),q_=isQP(k);
 return '<div class="card"><b>'+title+'</b><p class="mut">Qor sida Excel. Enter = safka hoose. Ctrl+D = tirtir safka. Lacag: 4500000/9000 kadibna Enter.</p><p style="margin:0 0 8px">'+(!ADDCOL?'':S.gx?'<input id="gcn_'+k+'" placeholder="'+T("Magaca column-ka cusub","New column name")+'" style="max-width:220px;display:inline-block"> <button class="btn g" style="color:var(--ac)" onclick="addCol(\''+k+'\')">⊕ Column</button>':'<span class="mut">'+T("Si aad column ugu darto: Supabase ku run update9.sql","To add columns: run update9.sql in Supabase")+'</span>')+'</p><div style="overflow-x:auto"><table class="gd" data-k="'+k+'"><thead><tr>'+cs.map(c=>'<th>'+esc(c[1])+(c[4]&&isA()?' <a href="#" class="bad" onclick="delCol('+c[4]+');return false">✕</a>':'')+'</th>').join("")+(q_?'<th>Wadarta</th>':'')+'<th></th></tr></thead><tbody id="gb_'+k+'">'+p[k].map((x,i)=>grow(k,x,i)).join("")+[1,2,3,4,5].map(()=>grow(k)).join("")+'</tbody></table></div><p><button class="btn" onclick="gs(\''+k+'\')">Keydi safafka cusub</button> <button class="btn g" style="color:var(--ac)" onclick="gmore(\''+k+'\')">⊕ + 5 saf</button></p><b id="gf_'+k+'">'+tl+': '+m(sum(p[k],x=>gtot(k,x)))+'</b></div>'}
 function gget(tr){var o={},ex={};tr.querySelectorAll("input[data-f]").forEach(i=>{var f=i.dataset.f;if(f.slice(0,2)=="x:")ex[f.slice(2)]=i.value;else o[f]=i.classList.contains("num")?(+i.value||0):i.value});if(!o.d)o.d=TD;if(S.gx&&Object.keys(ex).length)o.extra=ex;return o}
 async function gs(k){var rows=[...document.querySelectorAll("#gb_"+k+" tr.nw")].map(gget).filter(o=>o.n||o.t||o.a||o.p);
-if(!rows.length)return alert("Safaf cusub oo buuxa ma jiro");var P=cur();rows.forEach(o=>{o.project_id=P.id;if(k!="pays")o.kind=kindOf(k);if(k=="mext")o.o="iib"});
+if(!rows.length){var okk=Date.now()-(V.lastAuto||0)<600000;return toast(okk?"✓ Waa la keydiyay (safafka si toos ah ayaa loo keydiyay)":"Safaf cusub oo buuxa ma jiro",okk)}var P=cur();rows.forEach(o=>{o.project_id=P.id;if(k!="pays")o.kind=kindOf(k);if(k=="mext")o.o="iib"});
 await q(sb.from(TB[k]).insert(rows));var cat=qcat(k),nm=rows.map(o=>o.n).filter(Boolean);
 if(cat&&nm.length){var mp={};rows.forEach(o=>{if(o.n&&!mp[o.n])mp[o.n]=catPrice(cat,o.n)?{kind:cat,name:o.n}:{kind:cat,name:o.n,price:o.p}});await q(sb.from("catalog").upsert(Object.values(mp),{onConflict:"kind,name"}))}R_()}
 async function gu(el){var tr=el.closest("tr"),k=tr.closest("table").dataset.k,o=gget(tr);
 if(el.dataset&&el.dataset.f=="n"&&isQP(k)){var pi=tr.querySelector("[data-f=p]"),cp_=catPrice(qcat(k),el.value);if(pi&&!(+pi.value)&&cp_){pi.value=cp_;o=gget(tr)}}
 if(!tr.dataset.id){gt_(tr);var ok=isQP(k)?o.n&&o.q>0&&o.p>0:k=="ham"?o.n&&o.a>0:k=="gen"?o.t&&o.a>0:o.a>0;if(!ok||tr.dataset.sv)return;tr.dataset.sv=1;
-o.project_id=cur().id;if(k!="pays")o.kind=kindOf(k);if(k=="mext")o.o="iib";var r=(await q(sb.from(TB[k]).insert(o).select()))[0];tr.dataset.id=r.id;tr.classList.remove("nw");
+o.project_id=cur().id;if(k!="pays")o.kind=kindOf(k);if(k=="mext")o.o="iib";var r=(await q(sb.from(TB[k]).insert(o).select()))[0];tr.dataset.id=r.id;tr.classList.remove("nw");V.lastAuto=Date.now();toast("✓ Waa la keydiyay",1);
 var cat=qcat(k);if(cat&&o.n)await q(sb.from("catalog").upsert(catPrice(cat,o.n)?{kind:cat,name:o.n}:{kind:cat,name:o.n,price:o.p},{onConflict:"kind,name"}));
 if(!document.querySelector("#gb_"+k+" tr.nw"))gmore(k)}
 else await q(sb.from(TB[k]).update(o).eq("id",tr.dataset.id));
@@ -648,7 +649,7 @@ function remindR(i,ch){var x=S.rents[i],r=rinfo(x),c=S.co||{},n=x.rent>0?Math.ce
 const srtd=(a,b)=>a.d<b.d?-1:a.d>b.d?1:a.id-b.id,vdRecent=x=>x.void&&x.updated_at&&(Date.now()-new Date(x.updated_at).getTime())<864e5;
 async function rmById(k,id){if(!isA())return alert("Admin kaliya ayaa tirtiri kara");if(!confirm("Tirtir safkan?"))return;await q(sb.from(TB[k]).delete().eq("id",id));R_()}
 document.addEventListener("keydown",e=>{if(!(e.ctrlKey||e.metaKey)||(e.key||"").toLowerCase()!="d")return;var t=e.target,tr=t&&t.closest&&t.closest("table.gd tr");if(!tr)return;e.preventDefault();var k=tr.closest("table").dataset.k;if(tr.dataset.id)rmById(k,+tr.dataset.id);else tr.querySelectorAll("input").forEach(i=>{if(i.type!="date")i.value=""})},true);
-const once=f=>async function(...a){if(once.b)return;once.b=1;try{return await f(...a)}finally{setTimeout(()=>once.b=0,900)}};
+const once=f=>async function(...a){if(once.b)return;once.b=1;var ev=window.event,bt=ev&&(ev.currentTarget||ev.target);if(bt&&bt.tagName=="BUTTON"){bt.disabled=true;setTimeout(()=>{bt.disabled=false},1800)}try{return await f(...a)}finally{setTimeout(()=>once.b=0,1200)}};
 addBank=once(addBank);saveInv=once(saveInv);savePay=once(savePay);payR=once(payR);addRE=once(addRE);gs=once(gs);saveP=once(saveP);addPt2=once(addPt2);saveBank=once(saveBank);
 
 /* ===== v12: add-column UI hidden, rent owner payments (kireeyaha) ===== */
@@ -674,6 +675,15 @@ addOW=async function(i){if(dupSave(["own",i,v("owd"+i),v("owa"+i),v("own"+i)].jo
 addRE=async function(i){if(dupSave(["rexp",i,v("red"+i),v("rea"+i),v("ret"+i)].join("|")))return;return e(i)}})();
 document.addEventListener("keydown",e=>{if(e.key!="Enter"||e.shiftKey)return;var t=e.target;if(!t||t.tagName!="INPUT"||["password","file","checkbox"].includes(t.type))return;if(t.closest("table.gd")||t.closest("#il"))return;var c=t.closest(".card,details");if(!c)return;var b=[...c.querySelectorAll("button.btn")].find(x=>!x.classList.contains("g"));if(!b)return;e.preventDefault();b.click()});
 const itemsTxt=e=>{var ls=e.lines&&e.lines.length?e.lines.map(l=>esc(l.n)+" "+l.q+" × "+f2(l.p)+(l.x?" ("+Object.entries(l.x).map(a=>esc(a[0]+": "+a[1])).join(", ")+")":"")).join("<br>"):"";return ls+(e.note?(ls?"<br>":"")+esc(e.note):"")};
+
+/* ===== v14: friendly save messages (toast), duplicate project guard, button lock ===== */
+function toast(msg,ok){var t=$("toast");if(!t){t=document.createElement("div");t.id="toast";t.style.cssText="position:fixed;top:14px;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:10px;color:#fff;z-index:1000;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.3);transition:opacity .4s";document.body.appendChild(t)}t.textContent=msg;t.style.background=ok?"#1f6f50":"#b4491f";t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>{t.style.opacity=0},2600)}
+
+/* ===== v14b: refuse duplicate customers/vendors, houses and invoice numbers ===== */
+(function(){var ap=addPt2,ar=addR2,si=saveInv,iv=x=>String(x||"").trim().toLowerCase(),gv=id=>($(id)||{}).value;
+addPt2=async function(){var n=iv(gv("f_pn")),kind=V.rs=="W"?"vendor":"customer";if(n&&S.parties.some(x=>x.kind==kind&&iv(x.name)==n))return toast("Magacan hore ayuu u jiray",0);return ap()};
+addR2=async function(){var h=iv(gv("f_rh"));if(h&&S.rents.some(x=>iv(x.house)==h))return toast("Gurigan hore ayuu u jiray",0);return ar()};
+saveInv=async function(id){var num=gv("f_in");if(num&&S.entries.some(e=>e.kind=="inv"&&String(e.num)==String(num)))return toast("Invoice/Bill lambarkan ("+num+") hore ayuu u jiray. Beddel lambarka.",0);return si(id)}})();
 
 init();
 
