@@ -54,7 +54,7 @@ input.usd{padding-left:24px;background-image:url("data:image/svg+xml;utf8,<svg x
 </style>
 </head>
 <body>
-<div id="upd" style="display:none;position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#024c2a;color:#fff;padding:10px 16px;border-radius:10px;z-index:998;gap:12px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.3)"><span>🔄 Nooc cusub ayaa diyaar ah</span><button class="btn" style="background:#fff;color:#024c2a" onclick="doUpdate()">Cusboonaysii</button></div>
+<div id="upd" style="display:none;position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#024c2a;color:#fff;padding:10px 16px;border-radius:10px;z-index:998;gap:12px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.3)"><span>🔄 Nooc cusub ayaa diyaar ah</span><button class="btn" style="background:#fff;color:#024c2a" onclick="doUpdate()">Cusboonaysii</button><button class="btn" style="background:transparent;color:#fff;padding:4px 8px" onclick="updLater()" title="Dib u xusuusi">✕</button></div>
 <div id="splash"><img src="logo-transparent.png" alt=""><div class="st">BADAR CONSTRUCTION SYSTEM (BCS)</div><div class="sb"><i></i></div></div>
 <div class="w">
 <div class="hd"><img id="lg" alt="Badar"><h1>BADAR CONSTRUCTION SYSTEM (BCS)</h1><select id="lgs" style="width:auto" onchange="setLang(this.value)"><option value="so">Soomaali</option><option value="en">English</option></select> <button id="ib" class="btn" style="display:none" onclick="inst()">Install App</button><div id="ub"><span id="ubn"></span><button class="btn g" style="color:var(--ac)" onclick="logout()">Ka bax</button></div></div>
@@ -551,7 +551,7 @@ async function revR(i,j){var p=S.rents[i].pays[j];if(!confirm("Soo celi "+m(p.a)
 async function delRP(i,j){if(confirm("Tirtir lacagtan gabi ahaanba?")){await q(sb.from("rent_payments").delete().eq("id",S.rents[i].pays[j].id));R_()}}
 
 /* ===== v9: backup/restore, update check, custom columns, material iib, rent pay date, $ inputs, party edit ===== */
-const APP_VERSION="2026-12-16.1",BK_T=["projects","payments","expenses","taxes","washmen","advances","catalog","rentals","rent_payments","rent_expenses","rent_owner_pay","parties","entries","tasks","company","bank_tx","grid_cols"];
+const APP_VERSION="2026-12-17.1",BK_T=["projects","payments","expenses","taxes","washmen","advances","catalog","rentals","rent_payments","rent_expenses","rent_owner_pay","parties","entries","tasks","company","bank_tx","grid_cols"];
 GC.mstore=GC.mats;GC.mext=[["d","Taariikh","date"],["n","Qalab","text","mats"],["q","Qty","num"],["p","Qiimaha ($)","num"],["t","Iibiye (Supplier)","text"]];TB.mstore=TB.mext="expenses";
 DX["Hawlaha"]="Tasks";
 const isQP=k=>["mats","lab","mstore","mext"].includes(k),qcat=k=>k=="lab"?"roles":isQP(k)?"mats":null,kindOf=k=>k=="mstore"||k=="mext"?"mats":k,
@@ -684,6 +684,12 @@ function toast(msg,ok){var t=$("toast");if(!t){t=document.createElement("div");t
 addPt2=async function(){var n=iv(gv("f_pn")),kind=V.rs=="W"?"vendor":"customer";if(n&&S.parties.some(x=>x.kind==kind&&iv(x.name)==n))return toast("Magacan hore ayuu u jiray",0);return ap()};
 addR2=async function(){var h=iv(gv("f_rh"));if(h&&S.rents.some(x=>iv(x.house)==h))return toast("Gurigan hore ayuu u jiray",0);return ar()};
 saveInv=async function(id){var num=gv("f_in");if(num&&S.entries.some(e=>e.kind=="inv"&&String(e.num)==String(num)))return toast("Invoice/Bill lambarkan ("+num+") hore ayuu u jiray. Beddel lambarka.",0);return si(id)}})();
+
+/* ===== v15: update banner hides itself, update loads a fresh copy (cache-busted), "later" button ===== */
+async function chkVer(show){try{var r=await fetch("version.json?_="+Date.now(),{cache:"no-store"}),j=await r.json(),u=$("upd"),skip=false;try{skip=sessionStorage.getItem("updx")==j.v}catch(e){}
+if(j.v&&j.v!=APP_VERSION){if(u&&(!skip||show))u.style.display="flex";if(show)alert("Nooc cusub ayaa diyaar ah: "+j.v)}else{if(u)u.style.display="none";if(show)alert("Nidaamku waa cusub yahay ("+APP_VERSION+")")}}catch(e){if(show)alert("Lama hubin karo cusboonaysiinta")}}
+async function doUpdate(){try{var ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));var rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}catch(e){}location.replace(location.pathname+"?u="+Date.now())}
+async function updLater(){var u=$("upd");if(u)u.style.display="none";try{var j=await (await fetch("version.json?_="+Date.now(),{cache:"no-store"})).json();sessionStorage.setItem("updx",j.v)}catch(e){}}
 
 init();
 
