@@ -11,7 +11,7 @@
 Xusuusin: User wuu arki karaa dhammaan xogta API ahaan; qarinta faa'iidada waa muuqaal (UI) kaliya. Backup: Excel export ayaa joogto u qaad.
 
 ## Cusboonaysiin (v2)
-Haddii hore u run gareysay `schema.sql`: SQL Editor ku run garee **update.sql** (haddii aadan hore u run gareyn) kadibna **update2.sql**, kadibna **update3.sql**, **update4.sql**, **update5.sql**, **update6.sql**, **update7.sql**, **update8.sql**, **update9.sql**, **update10.sql**, **update11.sql** (mar keliya, hubi inaad run garaysay). Haddii cusub tahay, `schema.sql` oo kaliya ayaa ku filan.
+Haddii hore u run gareysay `schema.sql`: SQL Editor ku run garee **update.sql** (haddii aadan hore u run gareyn) kadibna **update2.sql**, kadibna **update3.sql**, **update4.sql**, **update5.sql**, **update6.sql**, **update7.sql**, **update8.sql**, **update9.sql**, **update10.sql**, **update11.sql**, **update12.sql** (mar keliya, hubi inaad run garaysay). Haddii cusub tahay, `schema.sql` oo kaliya ayaa ku filan.
 Kadib faylasha ku beddel Vercel/Netlify, oo browser-ka ku sii **Ctrl+F5**.
 
 
@@ -19,5 +19,4 @@ Kadib faylasha ku beddel Vercel/Netlify, oo browser-ka ku sii **Ctrl+F5**.
 1. Soo deji zip-ka cusub oo furfur.
 2. GitHub → repository-ga **hore** → Add file → Upload files → ku jiid faylasha cusub (waxay beddelayaan kuwii hore, isla magac).
 3. Commit. Vercel wuu is-cusboonaysiiyaa, **link-gu isku mid yahay**. Wax la tirtiro ma jiraan.
-4. Taleefannada furan: waxay arkayaan "Nooc cusub ayaa diyaar ah → Cusboonaysii". (Ama Settings → Cusboonaysii hadda.)
 Ha samayn project Vercel cusub.

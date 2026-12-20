@@ -91,3 +91,5 @@ create policy "read" on rent_owner_pay for select to authenticated using (true);
 create policy "ins" on rent_owner_pay for insert to authenticated with check (true);
 create policy "upd" on rent_owner_pay for update to authenticated using (true);
 create policy "del" on rent_owner_pay for delete to authenticated using (is_admin());
+
+alter table rentals add column if not exists prev_bal numeric default 0;
