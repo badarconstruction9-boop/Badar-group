@@ -189,13 +189,13 @@ DL={save:o=>{var a=document.createElement("a");a.href=URL.createObjectURL(new Bl
 async function q(p){var r=await p;if(r.error){alert("Khalad: "+r.error.message);throw r.error}return r.data}
 async function loadAll(){
 var N=["projects","payments","expenses","taxes","washmen","advances","catalog","rentals","rent_payments","rent_expenses","parties","entries","tasks","company"],
-[pj,py,ex,tg,wa,ad,ct,rt,rp,re,pa,en,tk,co]=await Promise.all(N.map(t=>q(sb.from(t).select("*").order("id")))),of=(a,k,id)=>a.filter(x=>x[k]==id);
+[pj,py,ex,tg,wa,ad,ct,rt,rp,re,pa,en,tk,co]=await Promise.all(N.map(t=>pg(t))),of=(a,k,id)=>a.filter(x=>x[k]==id);
 S.pr=pj.map(p=>{var e=of(ex,"project_id",p.id);return {...p,pays:of(py,"project_id",p.id),mats:e.filter(x=>x.kind=="mats"),lab:e.filter(x=>x.kind=="lab"),ham:e.filter(x=>x.kind=="ham"),gen:e.filter(x=>x.kind=="gen"),tax:of(tg,"project_id",p.id),wash:of(wa,"project_id",p.id).map(w=>({...w,end:w.end_d||"",adv:of(ad,"washman_id",w.id)}))}});
 S.pr.forEach(p=>["pays","mats","lab","ham","gen"].forEach(k=>p[k].sort(srtd)));S.pr.forEach(p=>{p.mstore=p.mats.filter(x=>x.o!="iib");p.mext=p.mats.filter(x=>x.o=="iib");var c=calc(p);p.prog=p.budget>0?Math.round(c.exp/p.budget*100):(p.st=="Dhammaaday"?100:0)});
 S.catR=ct;S.cat={mats:ct.filter(c=>c.kind=="mats").map(c=>c.name),roles:ct.filter(c=>c.kind=="roles").map(c=>c.name)};
-S.rents=rt.map(r=>({...r,pays:of(rp,"rental_id",r.id).sort((a,b)=>(a.d||a.m+"-01")<(b.d||b.m+"-01")?-1:1),exps:of(re,"rental_id",r.id).sort(srtd)}));S.parties=pa;S.entries=en;S.tasks=tk;S.co=co[0]||{};try{var br=await sb.from("bank_tx").select("*").order("id");S.bank=br.error?[]:br.data;S.bankErr=!!br.error;S.bank8=!br.error&&(br.data.length?("void" in br.data[0]):!(await sb.from("bank_tx").select("void").limit(1)).error)}catch(e){S.bank=[];S.bankErr=true;S.bank8=false}
+S.rents=rt.map(r=>({...r,pays:of(rp,"rental_id",r.id).sort((a,b)=>(a.d||a.m+"-01")<(b.d||b.m+"-01")?-1:1),exps:of(re,"rental_id",r.id).sort(srtd)}));S.parties=pa;S.entries=en;S.tasks=tk;S.co=co[0]||{};try{var br=await pgx("bank_tx");S.bank=br.error?[]:br.data;S.bankErr=!!br.error;S.bank8=!br.error&&(br.data.length?("void" in br.data[0]):!(await sb.from("bank_tx").select("void").limit(1)).error)}catch(e){S.bank=[];S.bankErr=true;S.bank8=false}
 try{if(S.p9===undefined){S.p9=1;S.rpD=!(await sb.from("rent_payments").select("d").limit(1)).error;S.px=!(await sb.from("parties").select("extra").limit(1)).error;S.owc=!(await sb.from("rentals").select("owner").limit(1)).error;S.pb=!(await sb.from("rentals").select("prev_bal").limit(1)).error;S.gx=!(await sb.from("expenses").select("extra").limit(1)).error&&!(await sb.from("payments").select("extra").limit(1)).error&&!(await sb.from("grid_cols").select("id").limit(1)).error}
-if(S.gx){var gc=await sb.from("grid_cols").select("*").order("id");S.gcols=gc.error?[]:gc.data}else S.gcols=[];var ow=await sb.from("rent_owner_pay").select("*").order("id");S.ow=!ow.error;S.owp=ow.error?[]:ow.data;S.rents.forEach(r=>r.owners=(S.owp||[]).filter(z=>z.rental_id==r.id).sort(srtd))}catch(e){S.rpD=false;S.gx=false;S.gcols=[];S.ow=false;S.rents.forEach(r=>r.owners=[])}}
+if(S.gx){var gc=await sb.from("grid_cols").select("*").order("id");S.gcols=gc.error?[]:gc.data}else S.gcols=[];var ow=await pgx("rent_owner_pay");S.ow=!ow.error;S.owp=ow.error?[]:ow.data;S.rents.forEach(r=>r.owners=(S.owp||[]).filter(z=>z.rental_id==r.id).sort(srtd))}catch(e){S.rpD=false;S.gx=false;S.gcols=[];S.ow=false;S.rents.forEach(r=>r.owners=[])}}
 async function R_(){await loadAll();render()}
 function hl(){for(var i=0;i<7;i++)$("t"+i).className=i==V.t?"on":""}
 function go(t){V.t=t;V.id=null;V.pid=null;V.rn=null;V.rid=null;V.ac=null;V.bk=null;V.am="c";hl();render()}
@@ -550,7 +550,7 @@ async function revR(i,j){var p=S.rents[i].pays[j];if(!confirm("Soo celi "+m(p.a)
 async function delRP(i,j){if(confirm("Tirtir lacagtan gabi ahaanba?")){await q(sb.from("rent_payments").delete().eq("id",S.rents[i].pays[j].id));R_()}}
 
 /* ===== v9: backup/restore, update check, custom columns, material iib, rent pay date, $ inputs, party edit ===== */
-const APP_VERSION="2026-12-18.1",BK_T=["projects","payments","expenses","taxes","washmen","advances","catalog","rentals","rent_payments","rent_expenses","rent_owner_pay","parties","entries","tasks","company","bank_tx","grid_cols"];
+const APP_VERSION="2026-12-19.1",BK_T=["projects","payments","expenses","taxes","washmen","advances","catalog","rentals","rent_payments","rent_expenses","rent_owner_pay","parties","entries","tasks","company","bank_tx","grid_cols"];
 GC.mstore=GC.mats;GC.mext=[["d","Taariikh","date"],["n","Qalab","text","mats"],["q","Qty","num"],["p","Qiimaha ($)","num"],["t","Iibiye (Supplier)","text"]];TB.mstore=TB.mext="expenses";
 DX["Hawlaha"]="Tasks";
 const isQP=k=>["mats","lab","mstore","mext"].includes(k),qcat=k=>k=="lab"?"roles":isQP(k)?"mats":null,kindOf=k=>k=="mstore"||k=="mext"?"mats":k,
@@ -587,7 +587,7 @@ async function revR(i,j){var p=S.rents[i].pays[j];if(!confirm("Soo celi "+m(p.a)
 function markUSD(){document.querySelectorAll("input.num:not([data-nu])").forEach(e=>{e.dataset.nu=1;var t="",l=e.previousElementSibling;if(l&&l.tagName=="LABEL")t=l.textContent;var td=e.closest&&e.closest("td");if(td){var tb=td.closest("table"),hr=tb&&(tb.tHead?tb.tHead.rows[0]:tb.rows[0]),i=[...td.parentNode.children].indexOf(td);if(hr&&hr.children[i])t=hr.children[i].textContent}if(t.indexOf("$")>=0)e.classList.add("usd")})}
 /* backup / restore / update */
 async function saveFile(name,data,mime){var ext=name.split(".").pop();try{if(window.showSaveFilePicker){var h=await showSaveFilePicker({suggestedName:name,types:[{description:name,accept:{[mime]:["."+ext]}}]}),w=await h.createWritable();await w.write(data);await w.close();return true}}catch(e){if(e&&e.name=="AbortError")return false}DL.save({filename:name,data:data});return true}
-async function bkAll(){var out={app:"BCS",version:APP_VERSION,date:new Date().toISOString(),tables:{}};for(var t of BK_T){var r=await sb.from(t).select("*").order("id");out.tables[t]=r.error?[]:r.data}return out}
+async function bkAll(){var out={app:"BCS",version:APP_VERSION,date:new Date().toISOString(),tables:{}};for(var t of BK_T){var r=await pgx(t);out.tables[t]=r.error?[]:r.data}return out}
 function bkDone(n){try{localStorage.setItem("bcs_lastbk",TD)}catch(e){}alert("Backup waa la kaydiyay ("+n+" safaf).");render()}
 async function bkBackup(){var o=await bkAll();if(await saveFile("BCS-backup-"+TD+".json",JSON.stringify(o),"application/json"))bkDone(Object.values(o.tables).reduce((t,a)=>t+a.length,0))}
 async function bkXlsx(){if(typeof XLSX=="undefined")return alert("Maktabadda Excel ma soo dejin");var o=await bkAll(),wb=XLSX.utils.book_new();for(var t of BK_T){var r=o.tables[t];XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(r.length?r.map(x=>{var y={...x};for(var k in y)if(y[k]&&typeof y[k]=="object")y[k]=JSON.stringify(y[k]);return y}):[{}]),t.slice(0,31))}
@@ -645,7 +645,7 @@ function remindR(i,ch){var x=S.rents[i],r=rinfo(x),c=S.co||{},n=x.rent>0?Math.ce
 const srtd=(a,b)=>a.d<b.d?-1:a.d>b.d?1:a.id-b.id,vdRecent=x=>x.void&&x.updated_at&&(Date.now()-new Date(x.updated_at).getTime())<864e5;
 async function rmById(k,id){if(!isA())return alert("Admin kaliya ayaa tirtiri kara");if(!confirm("Tirtir safkan?"))return;await q(sb.from(TB[k]).delete().eq("id",id));R_()}
 document.addEventListener("keydown",e=>{if(!(e.ctrlKey||e.metaKey)||(e.key||"").toLowerCase()!="d")return;var t=e.target,tr=t&&t.closest&&t.closest("table.gd tr");if(!tr)return;e.preventDefault();var k=tr.closest("table").dataset.k;if(tr.dataset.id)rmById(k,+tr.dataset.id);else tr.querySelectorAll("input").forEach(i=>{if(i.type!="date")i.value=""})},true);
-const once=f=>async function(...a){if(once.b)return;once.b=1;var ev=window.event,bt=ev&&(ev.currentTarget||ev.target);if(bt&&bt.tagName=="BUTTON"){bt.disabled=true;setTimeout(()=>{bt.disabled=false},1800)}try{return await f(...a)}finally{setTimeout(()=>once.b=0,1200)}};
+const once=f=>async function(...a){if(once.b){toast("Sug 1 ilbiriqsi kadibna ku celi",0);return}once.b=1;var ev=window.event,bt=ev&&(ev.currentTarget||ev.target);if(bt&&bt.tagName=="BUTTON"){bt.disabled=true;setTimeout(()=>{bt.disabled=false},1800)}try{return await f(...a)}finally{setTimeout(()=>once.b=0,1200)}};
 addBank=once(addBank);saveInv=once(saveInv);savePay=once(savePay);payR=once(payR);addRE=once(addRE);gs=once(gs);saveP=once(saveP);addPt2=once(addPt2);saveBank=once(saveBank);
 
 /* ===== v12: add-column UI hidden, rent owner payments (kireeyaha) ===== */
@@ -689,6 +689,10 @@ for(var n=0;k<=mk()&&n<600;n++){if(k<Y)dueP+=+x.rent;else dueC+=+x.rent;var a=k.
 var pp=sum(pays.filter(z=>z.m<Y)),pc=sum(pays.filter(z=>z.m>=Y)),prev=Math.max(0,ob+dueP-pp-op),cur=Math.max(0,dueC-pc);
 return{paid:p+op,arr:prev+cur,prev:prev,cur:cur,ob:ob}}
 function balKpi(x){var r=rinfo(x);return '<div class="grid" style="margin:8px 0">'+kv(T("Baaqi sanadkii hore","Previous years owed"),m(r.prev),r.prev>0.004?"bad":"ok")+kv(T("Baaqi sanadkan","This year owed"),m(r.cur),r.cur>0.004?"bad":"ok")+kv(T("Wadarta baaqiga","Total owed"),m(r.arr),r.arr>0.004?"bad":"ok")+'</div>'}
+
+/* ===== v17: read ALL rows (Supabase returns max 1000 per request) ===== */
+async function pgx(t){var out=[],f=0,st=1000;for(;;){var r=await sb.from(t).select("*").order("id").range(f,f+st-1);if(r.error)return{error:r.error,data:[]};out=out.concat(r.data);if(r.data.length<st)break;f+=st}return{error:null,data:out}}
+async function pg(t){var r=await pgx(t);if(r.error){alert("Khalad: "+r.error.message);throw r.error}return r.data}
 
 init();
 
